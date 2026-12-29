@@ -2,26 +2,21 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Serverless WordPress</title>
-  <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+  <title>Redirecting...</title>
   <script>
-    // Redirect Identity invite/confirmation/recovery tokens to /admin/
     (function() {
-      const hash = window.location.hash;
-      if (hash && (hash.includes('invite_token') || hash.includes('confirmation_token') || hash.includes('recovery_token') || hash.includes('email_change_token'))) {
+      var hash = window.location.hash || '';
+      if (hash.indexOf('_token') !== -1) {
+        // Token present — send to admin so Identity widget can handle it
         window.location.replace('/admin/' + hash);
+      } else {
+        // Normal visit — go to the rendered home page
+        window.location.replace('/.netlify/functions/render');
       }
     })();
   </script>
 </head>
 <body>
-  <p>Loading...</p>
-  <script>
-    // If no token redirect happened, send to the rendered home page
-    if (!window.location.hash || !window.location.hash.includes('_token')) {
-      window.location.replace('/.netlify/functions/render');
-    }
-  </script>
+  <p>Redirecting…</p>
 </body>
 </html>
