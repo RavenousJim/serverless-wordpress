@@ -1,0 +1,16 @@
+{
+  "name": "serverless-wp",
+  "version": "1.0.0",
+  "description": "Netlify-ready serverless WordPress alternative (Strapi-inspired content types + HTML rendering)",
+  "scripts": {
+    "build": "echo 'No build step required for this functions-based setup'",
+    "start": "netlify dev"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "serverless-http": "^3.2.0"
+  },
+  "devDependencies": {
+    "netlify-cli": "^17.0.0"
+  }
+}
