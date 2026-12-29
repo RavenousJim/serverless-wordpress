@@ -6,6 +6,45 @@ media_folder: "public/uploads"
 public_folder: "/uploads"
 
 collections:
+  - name: "appearance"
+    label: "Appearance"
+    files:
+      - name: "appearance"
+        label: "Appearance"
+        file: "content/settings/appearance.json"
+        fields:
+          - { label: "Site title", name: "title", widget: "string" }
+          - { label: "Tagline", name: "tagline", widget: "string", required: false }
+          - label: "Homepage displays"
+            name: "homepage"
+            widget: "select"
+            options:
+              - { label: "A static page", value: "page" }
+              - { label: "Latest posts", value: "posts" }
+          - label: "Theme"
+            name: "theme"
+            widget: "select"
+            options:
+              - { label: "Paper", value: "paper" }
+              - { label: "Ink", value: "ink" }
+              - { label: "Forest", value: "forest" }
+              - { label: "Night", value: "night" }
+          - { label: "Accent color", name: "accent", widget: "color", default: "#8c3b2a" }
+          - label: "Type"
+            name: "type"
+            widget: "select"
+            options:
+              - { label: "Editorial", value: "editorial" }
+              - { label: "Sans", value: "sans" }
+              - { label: "Classic", value: "classic" }
+          - label: "Content width"
+            name: "width"
+            widget: "select"
+            options:
+              - { label: "Narrow", value: "narrow" }
+              - { label: "Comfortable", value: "comfortable" }
+              - { label: "Wide", value: "wide" }
+
   - name: "pages"
     label: "Pages"
     folder: "content/pages"

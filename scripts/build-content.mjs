@@ -1,11 +1,14 @@
-import { readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 
 function inline(raw) {
+  const AMP = "&" + "amp;";
+  const LT = "&" + "lt;";
+  const GT = "&" + "gt;";
   let s = String(raw)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+    .replace(/&/g, AMP)
+    .replace(/</g, LT)
+    .replace(/>/g, GT);
   s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
   s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
@@ -94,6 +97,22 @@ function loadDir(dir) {
     .filter((item) => item.status !== "draft");
 }
 
+const defaults = {
+  title: "Less Press",
+  tagline: "A serverless WordPress alternative",
+  homepage: "page",
+  theme: "paper",
+  accent: "#8c3b2a",
+  type: "editorial",
+  width: "comfortable",
+};
+
+let site = { ...defaults };
+const settingsPath = "content/settings/appearance.json";
+if (existsSync(settingsPath)) {
+  site = { ...defaults, ...JSON.parse(readFileSync(settingsPath, "utf8")) };
+}
+
 const pages = loadDir("content/pages");
 const posts = loadDir("content/posts").sort((a, b) =>
   String(b.publishedAt).localeCompare(String(a.publishedAt))
@@ -102,6 +121,6 @@ const posts = loadDir("content/posts").sort((a, b) =>
 mkdirSync("netlify/functions", { recursive: true });
 writeFileSync(
   "netlify/functions/content-data.js",
-  "module.exports = " + JSON.stringify({ pages, posts }, null, 2) + ";\n"
+  "module.exports = " + JSON.stringify({ site, pages, posts }, null, 2) + ";\n"
 );
-console.log(`Built ${pages.length} pages and ${posts.length} posts`);
+console.log(`Built ${pages.length} pages, ${posts.length} posts, theme ${site.theme}`);

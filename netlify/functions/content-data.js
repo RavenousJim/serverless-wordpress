@@ -1,4 +1,13 @@
 module.exports = {
+  "site": {
+    "title": "Less Press",
+    "tagline": "A serverless WordPress alternative",
+    "homepage": "page",
+    "theme": "paper",
+    "accent": "#8c3b2a",
+    "type": "editorial",
+    "width": "comfortable"
+  },
   "pages": [
     {
       "title": "About",
