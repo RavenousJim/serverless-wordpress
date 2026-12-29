@@ -6,15 +6,13 @@
 [functions]
   node_bundler = "esbuild"
 
-# API routes → functions
 [[redirects]]
   from = "/api/*"
   to = "/.netlify/functions/api/:splat"
   status = 200
   force = true
 
-# Prefer static files (including /admin) over the catch-all
-# Only rewrite paths that don't match a static file
+# Static files such as /admin win because this is not forced.
 [[redirects]]
   from = "/*"
   to = "/.netlify/functions/render"

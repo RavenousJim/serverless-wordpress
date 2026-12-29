@@ -1,159 +1,159 @@
-const pages = [
-  {
-    id: 1,
-    title: "Home",
-    slug: "home",
-    content: `<h1>Welcome to Serverless WordPress</h1>
-<p>This is a lightweight, serverless-friendly alternative to WordPress, inspired by useful ideas from Strapi (content types, structured content, API-first).</p>
-<ul>
-  <li>Content stored as JSON (Git-friendly, no always-on database required)</li>
-  <li>REST API for content</li>
-  <li>Renders real HTML pages</li>
-  <li>Designed to deploy easily to Netlify Functions</li>
-</ul>
-<p>Cost-effective because it scales to zero and has no heavy boot process.</p>`,
-    excerpt: "A cost-effective serverless WordPress alternative.",
-    status: "published"
-  },
-  {
-    id: 2,
-    title: "About",
-    slug: "about",
-    content: `<h1>About</h1>
-<p>Built by combining practical CMS patterns with a serverless architecture.</p>
-<p>Unlike Strapi, this does not require a long-running process or multi-second cold starts.</p>`,
-    excerpt: "How this works.",
-    status: "published"
-  }
-];
+const { pages, posts } = require("./content-data");
 
-const posts = [
-  {
-    id: 1,
-    title: "Why Serverless CMS?",
-    slug: "why-serverless-cms",
-    content: `<h2>Why Serverless CMS?</h2>
-<p>Traditional WordPress and even Strapi expect an always-on server. That costs money even when no one is visiting.</p>
-<p>A serverless approach means you pay only for actual usage.</p>`,
-    excerpt: "Cost and architecture advantages of a serverless content system.",
-    author: "Serverless Team",
-    publishedAt: "2026-12-28",
-    status: "published"
-  },
-  {
-    id: 2,
-    title: "Getting Started",
-    slug: "getting-started",
-    content: `<h2>Getting Started</h2>
-<p>Connect this repo to Netlify and it should just work.</p>
-<p>Content is currently inlined so the functions are self-contained.</p>`,
-    excerpt: "How to run and extend this project.",
-    author: "Serverless Team",
-    publishedAt: "2026-12-28",
-    status: "published"
-  }
-];
+function esc(value) {
+  return String(value || "").replace(/[&<>"']/g, (ch) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  }[ch]));
+}
 
-function layout(title, body) {
+function fmtDate(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return esc(value);
+  return date.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+function requestPath(event) {
+  const headerPath = event.headers && (event.headers["x-forwarded-uri"] || event.headers["x-nf-request-path"]);
+  const raw = headerPath || event.rawUrl || event.path || "/";
+  const withoutHost = String(raw).replace(/^https?:\/\/[^/]+/i, "");
+  return withoutHost.split("?")[0].replace(/^\/+/, "") || "home";
+}
+
+function layout(title, body, { home = false } = {}) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${title} · Serverless WordPress</title>
+  <title>${esc(title)} · Less Press</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,620&family=Outfit:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; color: #222; }
-    nav { margin-bottom: 2rem; }
-    nav a { margin-right: 1rem; color: #0066cc; text-decoration: none; }
-    nav a:hover { text-decoration: underline; }
-    article { margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid #eee; }
-    .meta { color: #666; font-size: 0.9rem; }
-    footer { margin-top: 3rem; color: #888; font-size: 0.85rem; }
+    :root { --paper:#f4efe6; --ink:#1c1915; --muted:#6d645b; --line:#e3d8c8; --accent:#8c3b2a; --card:#fffdf8; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:"Source Serif 4",Georgia,serif; font-size:1.125rem; line-height:1.7; }
+    .wrap { max-width:740px; margin:0 auto; padding:2.25rem 1.25rem 4rem; }
+    .mast { display:flex; justify-content:space-between; align-items:baseline; gap:1rem; border-bottom:1.5px solid var(--ink); padding-bottom:.7rem; margin-bottom:2.4rem; }
+    .brand { font-family:Fraunces,Georgia,serif; font-weight:620; font-size:1.45rem; letter-spacing:-.03em; color:inherit; text-decoration:none; }
+    nav { font-family:Outfit,system-ui,sans-serif; }
+    nav a { color:var(--muted); text-decoration:none; margin-left:1rem; font-size:.78rem; letter-spacing:.08em; text-transform:uppercase; }
+    nav a:hover { color:var(--accent); }
+    .kicker { font-family:Outfit,system-ui,sans-serif; font-size:.75rem; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); margin:0 0 .6rem; }
+    .prose h1,.prose h2 { font-family:Fraunces,Georgia,serif; font-weight:620; letter-spacing:-.03em; line-height:1.12; }
+    .prose h1 { font-size:clamp(2.2rem,5vw,3.3rem); margin:0 0 1rem; }
+    .prose h2 { font-size:1.7rem; margin:1.8rem 0 .6rem; }
+    .prose p { margin:0 0 1rem; }
+    .prose ul { margin:0 0 1.2rem; padding-left:1.2rem; }
+    .prose a { color:var(--accent); }
+    .prose code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.86em; background:#efe7da; padding:.1em .35em; }
+    .dek { color:var(--muted); font-size:1.2rem; margin:-.2rem 0 1.4rem; }
+    .section-label { font-family:Outfit,system-ui,sans-serif; font-size:.75rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin:2.4rem 0 .8rem; }
+    .cards { display:grid; gap:.8rem; }
+    .card { display:block; background:var(--card); border:1px solid var(--line); padding:1.05rem 1.15rem 1.1rem; text-decoration:none; color:inherit; }
+    .card:hover { border-color:var(--accent); }
+    .card h2,.card h3 { font-family:Fraunces,Georgia,serif; font-weight:620; letter-spacing:-.02em; margin:0 0 .25rem; font-size:1.35rem; }
+    .meta { font-family:Outfit,system-ui,sans-serif; color:var(--muted); font-size:.82rem; margin:0 0 .45rem; }
+    .card p { margin:0; }
+    footer { margin-top:3rem; padding-top:1rem; border-top:1px solid var(--line); color:var(--muted); font-family:Outfit,system-ui,sans-serif; font-size:.78rem; letter-spacing:.02em; }
+    ${home ? ".prose h1{font-size:clamp(2.6rem,6vw,3.8rem);}" : ""}
   </style>
+  <script>
+    (function () {
+      var hash = location.hash || "";
+      if (hash.indexOf("_token") !== -1) location.replace("/admin/" + hash);
+    })();
+  </script>
 </head>
 <body>
-  <nav>
-    <a href="/">Home</a>
-    <a href="/about">About</a>
-    <a href="/blog">Blog</a>
-    <a href="/api/posts">API</a>
-  </nav>
-  ${body}
-  <footer>
-    Serverless WordPress alternative · Inspired by Strapi content-type patterns · Deployed on Netlify Functions
-  </footer>
+  <div class="wrap">
+    <header class="mast">
+      <a class="brand" href="/">Less Press</a>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/about">About</a>
+        <a href="/blog">Blog</a>
+        <a href="/api/posts">API</a>
+      </nav>
+    </header>
+    ${body}
+    <footer>Less Press · a serverless WordPress alternative · content in Git, pages on Netlify</footer>
+  </div>
 </body>
 </html>`;
 }
 
+function articleCard(post, heading) {
+  return `<a class="card" href="/blog/${esc(post.slug)}">
+    <${heading}>${esc(post.title)}</${heading}>
+    <p class="meta">${esc(fmtDate(post.publishedAt))}${post.author ? " · " + esc(post.author) : ""}</p>
+    <p>${esc(post.excerpt)}</p>
+  </a>`;
+}
+
 exports.handler = async (event) => {
-  // Prefer rawUrl or path; Netlify provides both
-  const rawPath = (event.rawUrl || event.path || "/").replace(/^https?:\/\/[^/]+/, "");
-  const path = rawPath.replace(/^\//, "").split("?")[0] || "home";
-
+  const path = requestPath(event);
   let statusCode = 200;
-  let body = "";
+  let html = "";
 
-  if (path === "home" || path === "" || path === "/") {
-    const home = pages.find((p) => p.slug === "home");
-    const recent = posts.slice(0, 3);
-    body = `
-      ${home.content}
-      <h2>Recent Posts</h2>
-      ${recent
-        .map(
-          (p) => `
-        <article>
-          <h3><a href="/blog/${p.slug}">${p.title}</a></h3>
-          <p class="meta">${p.publishedAt} · ${p.author}</p>
-          <p>${p.excerpt}</p>
-        </article>`
-        )
-        .join("")}
-    `;
-    body = layout("Home", body);
+  if (path === "home") {
+    const home = pages.find((page) => page.slug === "home");
+    const recent = posts.slice(0, 3).map((post) => articleCard(post, "h3")).join("");
+    html = layout("Home", `
+      <p class="kicker">Serverless publishing</p>
+      <div class="prose">${home ? home.html : "<h1>Less Press</h1>"}</div>
+      <p class="section-label">Latest</p>
+      <div class="cards">${recent || "<p>No posts yet.</p>"}</div>
+    `, { home: true });
   } else if (path === "about") {
-    const page = pages.find((p) => p.slug === "about");
-    body = layout(page.title, page.content);
+    const page = pages.find((item) => item.slug === "about");
+    html = page
+      ? layout(page.title, `<div class="prose">${page.html}</div>`)
+      : layout("About", "<h1>About</h1>");
   } else if (path === "blog") {
-    body = `
-      <h1>Blog</h1>
-      ${posts
-        .map(
-          (p) => `
-        <article>
-          <h2><a href="/blog/${p.slug}">${p.title}</a></h2>
-          <p class="meta">${p.publishedAt} · ${p.author}</p>
-          <p>${p.excerpt}</p>
-        </article>`
-        )
-        .join("")}
-    `;
-    body = layout("Blog", body);
+    const cards = posts.map((post) => articleCard(post, "h2")).join("");
+    html = layout("Blog", `
+      <div class="prose"><h1>Blog</h1></div>
+      <div class="cards">${cards || "<p>No posts yet.</p>"}</div>
+    `);
   } else if (path.startsWith("blog/")) {
-    const slug = path.replace("blog/", "");
-    const post = posts.find((p) => p.slug === slug);
+    const slug = decodeURIComponent(path.slice("blog/".length));
+    const post = posts.find((item) => item.slug === slug);
     if (!post) {
       statusCode = 404;
-      body = layout("Not Found", "<h1>Post not found</h1>");
+      html = layout("Not found", `<div class="prose"><h1>Post not found</h1><p>That story isn’t here.</p></div>`);
     } else {
-      body = `
-        <article>
-          <h1>${post.title}</h1>
-          <p class="meta">${post.publishedAt} · ${post.author}</p>
-          ${post.content}
+      html = layout(post.title, `
+        <article class="prose">
+          <p class="kicker">Essay</p>
+          <h1>${esc(post.title)}</h1>
+          <p class="meta">${esc(fmtDate(post.publishedAt))}${post.author ? " · " + esc(post.author) : ""}</p>
+          ${post.excerpt ? `<p class="dek">${esc(post.excerpt)}</p>` : ""}
+          ${post.html.replace(/^<h[12]>[\s\S]*?<\/h[12]>/, "")}
         </article>
-      `;
-      body = layout(post.title, body);
+      `);
     }
   } else {
     statusCode = 404;
-    body = layout("Not Found", `<h1>Page not found</h1><p>Path: ${path}</p>`);
+    html = layout("Not found", `<div class="prose"><h1>Page not found</h1><p><a href="/">Back home</a></p></div>`);
   }
 
   return {
     statusCode,
-    headers: { "Content-Type": "text/html; charset=utf-8" },
-    body,
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "public, max-age=0, must-revalidate",
+    },
+    body: html,
   };
 };
