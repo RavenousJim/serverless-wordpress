@@ -3,6 +3,7 @@ module.exports = {
     "title": "Less Press",
     "tagline": "A serverless WordPress alternative",
     "homepage": "page",
+    "template": "lesspress",
     "theme": "paper",
     "accent": "#8c3b2a",
     "type": "editorial",

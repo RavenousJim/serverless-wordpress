@@ -21,6 +21,18 @@ collections:
             options:
               - { label: "A static page", value: "page" }
               - { label: "Latest posts", value: "posts" }
+          - label: "Template"
+            name: "template"
+            widget: "select"
+            hint: "Open-source classless templates. Theme switches color packs for Water, Sakura, and Pico. Type, accent, and width apply to Less Press."
+            options:
+              - { label: "Less Press", value: "lesspress" }
+              - { label: "Water.css", value: "water" }
+              - { label: "Simple.css", value: "simple" }
+              - { label: "Sakura", value: "sakura" }
+              - { label: "Pico", value: "pico" }
+              - { label: "new.css", value: "newcss" }
+              - { label: "Tufte CSS", value: "tufte" }
           - label: "Theme"
             name: "theme"
             widget: "select"

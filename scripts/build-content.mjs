@@ -101,6 +101,7 @@ const defaults = {
   title: "Less Press",
   tagline: "A serverless WordPress alternative",
   homepage: "page",
+  template: "lesspress",
   theme: "paper",
   accent: "#8c3b2a",
   type: "editorial",
@@ -123,4 +124,4 @@ writeFileSync(
   "netlify/functions/content-data.js",
   "module.exports = " + JSON.stringify({ site, pages, posts }, null, 2) + ";\n"
 );
-console.log(`Built ${pages.length} pages, ${posts.length} posts, theme ${site.theme}`);
+console.log(`Built ${pages.length} pages, ${posts.length} posts, template ${site.template}`);
